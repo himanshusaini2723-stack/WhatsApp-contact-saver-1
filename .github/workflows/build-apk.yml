@@ -1,10 +1,10 @@
-
 name: Build WhatsApp Contact Saver APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -19,7 +19,9 @@ jobs:
 
       - name: Extract Android Project
         run: |
-          unzip -q WhatsAppContactSaver-Android-Project.zip -d source
+          mkdir -p source
+          unzip -o WhatsAppContactSaver-Android-Project.zip -d source
+          ls -la source/WhatsAppContactSaver
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -30,21 +32,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
         run: |
           cd source/WhatsAppContactSaver
-          gradle assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WhatsAppContactSaver-APK
           path: source/WhatsAppContactSaver/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
